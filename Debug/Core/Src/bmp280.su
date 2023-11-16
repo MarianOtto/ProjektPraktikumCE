@@ -1,0 +1,16 @@
+../Core/Src/bmp280.c:36:6:bmp280_init_default_params	16	static
+../Core/Src/bmp280.c:45:6:spi_select_chip	8	static
+../Core/Src/bmp280.c:50:6:spi_deselect_chip	8	static
+../Core/Src/bmp280.c:56:13:read_register16	32	static
+../Core/Src/bmp280.c:83:19:read_data	32	static
+../Core/Src/bmp280.c:104:12:write_register8	24	static
+../Core/Src/bmp280.c:121:13:read_calibration_data	16	static
+../Core/Src/bmp280.c:143:13:read_hum_calibration_data	24	static
+../Core/Src/bmp280.c:161:6:bmp280_init	24	static
+../Core/Src/bmp280.c:220:6:bmp280_force_measurement	24	static
+../Core/Src/bmp280.c:232:6:bmp280_is_measuring	24	static
+../Core/Src/bmp280.c:247:23:compensate_temperature	32	static
+../Core/Src/bmp280.c:266:24:compensate_pressure	336	static
+../Core/Src/bmp280.c:296:24:compensate_humidity	32	static
+../Core/Src/bmp280.c:315:6:bmp280_read_fixed	56	static
+../Core/Src/bmp280.c:349:6:bmp280_read_float	40	static
