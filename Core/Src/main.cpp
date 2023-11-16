@@ -22,7 +22,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <queue>
+#include <memory>
+#include "AbstractEvent.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -83,7 +85,7 @@ static void MX_SPI1_Init(void);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-
+	std::queue<std::unique_ptr<AbstractEvent>> event_queue;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -117,6 +119,14 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
+	  if(!event_queue.empty()) {
+		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
+
+		  event_queue.pop();
+
+		  event->execute();
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
