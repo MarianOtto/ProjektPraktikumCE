@@ -25,6 +25,7 @@
 #include <queue>
 #include <memory>
 #include "AbstractEvent.h"
+#include "Status.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -86,6 +87,7 @@ int main(void)
 {
   /* USER CODE BEGIN 1 */
 	std::queue<std::unique_ptr<AbstractEvent>> event_queue;
+	Status status;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -112,14 +114,13 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-
+	  status.changeStatus(StatusType::cleaning);
 	  if(!event_queue.empty()) {
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
