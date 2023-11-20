@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 #include <queue>
 #include <memory>
+#include <iostream>
 #include "AbstractEvent.h"
 #include "Status.h"
 /* USER CODE END Includes */
@@ -114,12 +115,16 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
+  char buf[1];
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  sprintf(buf, "%d", status.getStatus());
+	  HAL_UART_Transmit(&huart3, (uint8_t *) buf, sizeof(buf), 1000);
+	  HAL_Delay(500);
 	  status.changeStatus(StatusType::cleaning);
 	  if(!event_queue.empty()) {
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
