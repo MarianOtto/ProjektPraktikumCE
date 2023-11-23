@@ -74,6 +74,9 @@ static void MX_I2C2_Init(void);
 static void MX_SPI1_Init(void);
 /* USER CODE BEGIN PFP */
 
+void StatusOutput(LCD_HandleTypeDef *dev, Status status);
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -125,17 +128,24 @@ int main(void)
   LCD_SetCursor(&hlcd, 0, 0);
   LCD_Test(&hlcd);
 
-  char buf[10];
+  StatusOutput(&hlcd, status);
+  status.changeStatus(StatusType::cleaning);
+  HAL_Delay(2000);
+  StatusOutput(&hlcd, status);
+  status.changeStatus(StatusType::abort);
+  HAL_Delay(2000);
+  StatusOutput(&hlcd, status);
+  status.changeStatus(StatusType::processing);
+  HAL_Delay(2000);
+  StatusOutput(&hlcd, status);
+  status.changeStatus(StatusType::display);
+  HAL_Delay(2000);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  sprintf(buf, "%d", status.getStatus());
-	  HAL_UART_Transmit(&huart3, (uint8_t *) buf, sizeof(buf), 1000);
-	  HAL_Delay(500);
-	  status.changeStatus(StatusType::cleaning);
 	  if(!event_queue.empty()) {
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
@@ -447,9 +457,66 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(USB_OverCurrent_GPIO_Port, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
 }
 
 /* USER CODE BEGIN 4 */
+
+void StatusOutput(LCD_HandleTypeDef *dev, Status status)
+{
+	/*
+	idle = 0,
+	processing,
+	display,
+	cleaning,
+	abort
+	*/
+	int statusValue = status.getStatus();
+	switch(statusValue){
+		case 0:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Idle...");
+			break;
+		case 1:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Processing...");
+			break;
+		case 2:
+			/*
+			 * Show the measurements on screen
+			 */
+			break;
+		case 3:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Cleaning...");
+			break;
+		case 4:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Abort...");
+			break;
+		default:
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Error: invalid status");
+			break;
+	}
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+}
 
 /* USER CODE END 4 */
 
