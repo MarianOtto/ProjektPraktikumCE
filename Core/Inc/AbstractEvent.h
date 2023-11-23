@@ -8,6 +8,11 @@
 #ifndef ABSTRACTEVENT_H_
 #define ABSTRACTEVENT_H_
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 class AbstractEvent {
 public:
 	AbstractEvent();
@@ -17,5 +22,9 @@ public:
 	//The class needs to be abstract so errors are correct
 	virtual void execute() = 0;
 };
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* ABSTRACTEVENT_H_ */
