@@ -27,7 +27,7 @@ class Status{
 	public:
 		Status();
 		void changeStatus(StatusType type);
-		int getStatus();
+		StatusType getStatus();
 };
 
 
