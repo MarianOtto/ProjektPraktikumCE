@@ -16,6 +16,7 @@ extern "C"
 enum class StatusType{
 	idle = 0,
 	processing,
+	display,
 	cleaning,
 	abort
 };
