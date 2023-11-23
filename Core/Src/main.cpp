@@ -126,20 +126,6 @@ int main(void)
   LCD_Begin(&hlcd);
   LCD_Clear(&hlcd);
   LCD_SetCursor(&hlcd, 0, 0);
-  LCD_Test(&hlcd);
-
-  StatusOutput(&hlcd, status);
-  status.changeStatus(StatusType::cleaning);
-  HAL_Delay(2000);
-  StatusOutput(&hlcd, status);
-  status.changeStatus(StatusType::abort);
-  HAL_Delay(2000);
-  StatusOutput(&hlcd, status);
-  status.changeStatus(StatusType::processing);
-  HAL_Delay(2000);
-  StatusOutput(&hlcd, status);
-  status.changeStatus(StatusType::display);
-  HAL_Delay(2000);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -467,39 +453,32 @@ static void MX_GPIO_Init(void)
 
 void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 {
-	/*
-	idle = 0,
-	processing,
-	display,
-	cleaning,
-	abort
-	*/
-	int statusValue = status.getStatus();
+	StatusType statusValue = status.getStatus();
 	switch(statusValue){
-		case 0:
+		case StatusType::idle:
 			//LED Event
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Idle...");
 			break;
-		case 1:
+		case StatusType::processing:
 			//LED Event
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Processing...");
 			break;
-		case 2:
+		case StatusType::display:
 			/*
 			 * Show the measurements on screen
 			 */
 			break;
-		case 3:
+		case StatusType::cleaning:
 			//LED Event
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Cleaning...");
 			break;
-		case 4:
+		case StatusType::abort:
 			//LED Event
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
