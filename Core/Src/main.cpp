@@ -27,6 +27,7 @@
 #include <iostream>
 #include "AbstractEvent.h"
 #include "Status.h"
+#include "lcd.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -89,6 +90,10 @@ int main(void)
   /* USER CODE BEGIN 1 */
 	std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 	Status status;
+	LCD_HandleTypeDef hlcd;
+	hlcd.i2c = &hi2c2;
+	hlcd.i2c_addr = LCD_DEFAULT_ADDR;
+	hlcd.backlight_enable = true;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -115,7 +120,12 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  char buf[1];
+  LCD_Begin(&hlcd);
+  LCD_Clear(&hlcd);
+  LCD_SetCursor(&hlcd, 0, 0);
+  LCD_Test(&hlcd);
+
+  char buf[10];
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -399,7 +409,6 @@ static void MX_GPIO_Init(void)
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
-  __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
