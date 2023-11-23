@@ -93,9 +93,14 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   MX_I2C2_Init();
   MX_SPI1_Init();
+  MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
   char buf[1];
-  event_queue.push(std::make_unique<LedEvent::Green>());
+  event_queue.push(std::make_unique<LedEvent::GreenBlinking>());
+  event_queue.push(std::make_unique<LedEvent::Red>());
+  event_queue.push(std::make_unique<LedEvent::Blue>());
+  event_queue.push(std::make_unique<LedEvent::Reset>());
+  HAL_TIM_Base_Start_IT(&htim4);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -107,6 +112,7 @@ int main(void)
 	  HAL_Delay(500);
 	  status.changeStatus(StatusType::cleaning);
 	  if(!event_queue.empty()) {
+		  HAL_Delay(1000);
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
 		  event_queue.pop();
@@ -167,6 +173,12 @@ void SystemClock_Config(void)
 
 
 /* USER CODE BEGIN 4 */
+volatile bool enable_blinking = false;
+extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
+	if (htim == &htim4 && enable_blinking) {
+		HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+	}
+}
 
 /* USER CODE END 4 */
 

@@ -20,6 +20,7 @@ public:
 };
 
 class GreenBlinking : public AbstractEvent {
+public:
 	GreenBlinking();
 	virtual ~GreenBlinking();
 
@@ -27,6 +28,7 @@ class GreenBlinking : public AbstractEvent {
 };
 
 class Blue : public AbstractEvent {
+public:
 	Blue();
 	virtual ~Blue();
 
@@ -34,6 +36,7 @@ class Blue : public AbstractEvent {
 };
 
 class Red : public AbstractEvent {
+public:
 	Red();
 	virtual ~Red();
 
@@ -41,6 +44,7 @@ class Red : public AbstractEvent {
 };
 
 class Reset : public AbstractEvent {
+public:
 	Reset();
 	virtual ~Reset();
 
