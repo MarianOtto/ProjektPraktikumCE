@@ -76,6 +76,8 @@ void HAL_MspInit(void)
   /* USER CODE END MspInit 1 */
 }
 
+<<<<<<< Core/Src/stm32f4xx_hal_msp.c
+=======
 /**
 * @brief ETH MSP Initialization
 * This function configures the hardware resources used in this example
@@ -461,6 +463,7 @@ void HAL_PCD_MspDeInit(PCD_HandleTypeDef* hpcd)
 
 }
 
+>>>>>>> Core/Src/stm32f4xx_hal_msp.c
 /* USER CODE BEGIN 1 */
 
 /* USER CODE END 1 */

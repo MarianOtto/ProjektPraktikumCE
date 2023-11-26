@@ -27,7 +27,19 @@
 #include <iostream>
 #include "AbstractEvent.h"
 #include "Status.h"
+#include "LedEvent.h"
+
+#include "main.h"
+#include "eth.h"
+#include "i2c.h"
+#include "spi.h"
+#include "tim.h"
+#include "usart.h"
+#include "usb_otg.h"
+#include "gpio.h"
+
 #include "lcd.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -44,6 +56,8 @@
 
 /* USER CODE END PM */
 
+<<<<<<< Core/Src/main.cpp
+=======
 /* Private variables ---------------------------------------------------------*/
 
 ETH_TxPacketConfig TxConfig;
@@ -79,8 +93,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
 
 /* USER CODE END PFP */
 
+>>>>>>> Core/Src/main.cpp
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+void SystemClock_Config(void);
 
 /* USER CODE END 0 */
 
@@ -122,10 +138,20 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   MX_I2C2_Init();
   MX_SPI1_Init();
+  MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
+<<<<<<< Core/Src/main.cpp
+  char buf[1];
+  event_queue.push(std::make_unique<LedEvent::GreenBlinking>());
+  event_queue.push(std::make_unique<LedEvent::Red>());
+  event_queue.push(std::make_unique<LedEvent::Blue>());
+  event_queue.push(std::make_unique<LedEvent::Reset>());
+  HAL_TIM_Base_Start_IT(&htim4);
+=======
   LCD_Begin(&hlcd);
   LCD_Clear(&hlcd);
   LCD_SetCursor(&hlcd, 0, 0);
+>>>>>>> Core/Src/main.cpp
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -133,6 +159,7 @@ int main(void)
   while (1)
   {
 	  if(!event_queue.empty()) {
+		  HAL_Delay(1000);
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
 		  event_queue.pop();
@@ -191,6 +218,8 @@ void SystemClock_Config(void)
   }
 }
 
+<<<<<<< Core/Src/main.cpp
+=======
 /**
   * @brief ETH Initialization Function
   * @param None
@@ -448,8 +477,15 @@ static void MX_GPIO_Init(void)
   HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
 }
+>>>>>>> Core/Src/main.cpp
 
 /* USER CODE BEGIN 4 */
+volatile bool enable_blinking = false;
+extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
+	if (htim == &htim4 && enable_blinking) {
+		HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+	}
+}
 
 void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 {
