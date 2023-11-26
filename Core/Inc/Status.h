@@ -8,9 +8,15 @@
 #ifndef INC_STATUS_H_
 #define INC_STATUS_H_
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 enum class StatusType{
 	idle = 0,
 	processing,
+	display,
 	cleaning,
 	abort
 };
@@ -21,8 +27,12 @@ class Status{
 	public:
 		Status();
 		void changeStatus(StatusType type);
-		int getStatus();
+		StatusType getStatus();
 };
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* INC_STATUS_H_ */

@@ -17,7 +17,7 @@ void Status::changeStatus(StatusType type)
 	mStatus = type;
 }
 
-int Status::getStatus()
+StatusType Status::getStatus()
 {
-	return (int) mStatus;
+	return mStatus;
 }
