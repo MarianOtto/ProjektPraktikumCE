@@ -27,6 +27,7 @@
 #include <iostream>
 #include "AbstractEvent.h"
 #include "Status.h"
+#include "lcd.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,6 +74,9 @@ static void MX_I2C2_Init(void);
 static void MX_SPI1_Init(void);
 /* USER CODE BEGIN PFP */
 
+void StatusOutput(LCD_HandleTypeDef *dev, Status status);
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -89,6 +93,10 @@ int main(void)
   /* USER CODE BEGIN 1 */
 	std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 	Status status;
+	LCD_HandleTypeDef hlcd;
+	hlcd.i2c = &hi2c2;
+	hlcd.i2c_addr = LCD_DEFAULT_ADDR;
+	hlcd.backlight_enable = true;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -115,17 +123,15 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  char buf[1];
+  LCD_Begin(&hlcd);
+  LCD_Clear(&hlcd);
+  LCD_SetCursor(&hlcd, 0, 0);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  sprintf(buf, "%d", status.getStatus());
-	  HAL_UART_Transmit(&huart3, (uint8_t *) buf, sizeof(buf), 1000);
-	  HAL_Delay(500);
-	  status.changeStatus(StatusType::cleaning);
 	  if(!event_queue.empty()) {
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
@@ -399,7 +405,6 @@ static void MX_GPIO_Init(void)
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
-  __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
@@ -438,9 +443,59 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(USB_OverCurrent_GPIO_Port, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
 }
 
 /* USER CODE BEGIN 4 */
+
+void StatusOutput(LCD_HandleTypeDef *dev, Status status)
+{
+	StatusType statusValue = status.getStatus();
+	switch(statusValue){
+		case StatusType::idle:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Idle...");
+			break;
+		case StatusType::processing:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Processing...");
+			break;
+		case StatusType::display:
+			/*
+			 * Show the measurements on screen
+			 */
+			break;
+		case StatusType::cleaning:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Cleaning...");
+			break;
+		case StatusType::abort:
+			//LED Event
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Abort...");
+			break;
+		default:
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Error: invalid status");
+			break;
+	}
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+}
 
 /* USER CODE END 4 */
 

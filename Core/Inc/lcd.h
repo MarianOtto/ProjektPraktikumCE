@@ -16,6 +16,11 @@
 #ifndef SRC_LCD_LCD_H_
 #define SRC_LCD_LCD_H_
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 #include "stm32f4xx_hal.h"
 #include<stdbool.h>
 #include<stdarg.h>
@@ -66,5 +71,9 @@ HAL_StatusTypeDef LCD_SetBacklight(LCD_HandleTypeDef *dev, bool backlight_on);
  * LCD_Begin() must have been called beforehand.
  */
 HAL_StatusTypeDef LCD_Test(LCD_HandleTypeDef *dev);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* SRC_LCD_LCD_H_ */
