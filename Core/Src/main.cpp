@@ -28,9 +28,11 @@
 #include "AbstractEvent.h"
 #include "Status.h"
 #include "LedEvent.h"
+#include "StatusChangedEvent.h"
+#include "CancelEvent.h"
 
 #include "main.h"
-#include "eth.h"
+//#include "eth.h"
 #include "i2c.h"
 #include "spi.h"
 #include "tim.h"
@@ -60,6 +62,9 @@
 /* USER CODE BEGIN 0 */
 void SystemClock_Config(void);
 
+std::queue<std::unique_ptr<AbstractEvent>> event_queue;
+Status status;
+LCD_HandleTypeDef hlcd;
 /* USER CODE END 0 */
 
 /**
@@ -69,9 +74,6 @@ void SystemClock_Config(void);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-	std::queue<std::unique_ptr<AbstractEvent>> event_queue;
-	Status status;
-	LCD_HandleTypeDef hlcd;
 	hlcd.i2c = &hi2c2;
 	hlcd.i2c_addr = LCD_DEFAULT_ADDR;
 	hlcd.backlight_enable = true;
@@ -95,7 +97,7 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_ETH_Init();
+  //MX_ETH_Init();
   MX_USART3_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   MX_I2C2_Init();
@@ -181,50 +183,10 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 	}
 }
 
-void StatusOutput(LCD_HandleTypeDef *dev, Status status)
-{
-	StatusType statusValue = status.getStatus();
-	switch(statusValue){
-		case StatusType::idle:
-			//LED Event
-			LCD_Clear(dev);
-			LCD_SetCursor(dev, 0, 0);
-			LCD_Print(dev, "Idle...");
-			break;
-		case StatusType::processing:
-			//LED Event
-			LCD_Clear(dev);
-			LCD_SetCursor(dev, 0, 0);
-			LCD_Print(dev, "Processing...");
-			break;
-		case StatusType::display:
-			/*
-			 * Show the measurements on screen
-			 */
-			break;
-		case StatusType::cleaning:
-			//LED Event
-			LCD_Clear(dev);
-			LCD_SetCursor(dev, 0, 0);
-			LCD_Print(dev, "Cleaning...");
-			break;
-		case StatusType::abort:
-			//LED Event
-			LCD_Clear(dev);
-			LCD_SetCursor(dev, 0, 0);
-			LCD_Print(dev, "Abort...");
-			break;
-		default:
-			LCD_Clear(dev);
-			LCD_SetCursor(dev, 0, 0);
-			LCD_Print(dev, "Error: invalid status");
-			break;
-	}
-}
-
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+	event_queue.push(std::make_unique<CancelEvent>());
+
 }
 
 /* USER CODE END 4 */
