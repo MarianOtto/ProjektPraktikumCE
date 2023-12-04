@@ -30,6 +30,8 @@
 #include "LedEvent.h"
 #include "StatusChangedEvent.h"
 #include "CancelEvent.h"
+#include "CalculationEvent.h"
+#include "StartMeasureEvent.h"
 
 #include "main.h"
 //#include "eth.h"
@@ -63,7 +65,7 @@
 void SystemClock_Config(void);
 
 std::queue<std::unique_ptr<AbstractEvent>> event_queue;
-volatile Status status;
+Status status;
 LCD_HandleTypeDef hlcd;
 /* USER CODE END 0 */
 
@@ -109,6 +111,8 @@ int main(void)
   LCD_Clear(&hlcd);
   LCD_SetCursor(&hlcd, 0, 0);
 
+  status.changeStatus(StatusType::idle);
+  event_queue.push(std::make_unique<StatusChangedEvent>());
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -116,7 +120,6 @@ int main(void)
   while (1)
   {
 	  if(!event_queue.empty()) {
-		  HAL_Delay(1000);
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
 		  event_queue.pop();
@@ -186,7 +189,8 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 
 		if (status.getStatus() == StatusType::processing) {
 			if (++wait_count == 10) {
-				event_queue.push()
+				wait_count = 0;
+				event_queue.push(std::make_unique<CalculationEvent>());
 			}
 		}
 	}

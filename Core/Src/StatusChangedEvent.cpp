@@ -8,10 +8,11 @@
 #include "StatusChangedEvent.h"
 #include "Status.h"
 #include "lcd.h"
+#include "LedEvent.h"
 
 extern Status status;
 extern LCD_HandleTypeDef hlcd;
-
+extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 void StatusOutput(LCD_HandleTypeDef *dev, Status status);
 
 StatusChangedEvent::StatusChangedEvent(){};
@@ -28,30 +29,36 @@ void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 	StatusType statusValue = status.getStatus();
 	switch(statusValue){
 		case StatusType::idle:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Green>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Idle...");
 			break;
 		case StatusType::processing:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::GreenBlinking>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Processing...");
 			break;
 		case StatusType::display:
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Blue>());
 			/*
 			 * Show the measurements on screen
 			 */
 			break;
 		case StatusType::cleaning:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Blue>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Cleaning...");
 			break;
 		case StatusType::abort:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Red>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Abort...");
