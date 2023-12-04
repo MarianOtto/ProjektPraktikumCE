@@ -11,10 +11,10 @@ StartMeasureEvent::StartMeasureEvent() {}
 StartMeasureEvent::~StartMeasureEvent() {}
 
 extern Status status;
-extern std::queue<std::unique_ptr<AbstractEvent>> queue;
+extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 void StartMeasureEvent::execute() {
 	status.changeStatus(StatusType::processing);
-	queue.push(std::make_unique<StatusChangedEvent>());
+	event_queue.push(std::make_unique<StatusChangedEvent>());
 
 	//Enable interrupts/dma for measurement
 

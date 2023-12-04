@@ -107,6 +107,7 @@ int main(void)
   MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
 
+  HAL_TIM_Base_Start_IT(&htim4);
   LCD_Begin(&hlcd);
   LCD_Clear(&hlcd);
   LCD_SetCursor(&hlcd, 0, 0);
@@ -188,7 +189,7 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 		}
 
 		if (status.getStatus() == StatusType::processing) {
-			if (++wait_count == 10) {
+			if (++wait_count == 20) {
 				wait_count = 0;
 				event_queue.push(std::make_unique<CalculationEvent>());
 			}
@@ -198,7 +199,25 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	event_queue.push(std::make_unique<CancelEvent>());
+	switch (status.getStatus()) {
+		case StatusType::idle: {
+			event_queue.push(std::make_unique<StartMeasureEvent>());
+			break;
+		}
+		case StatusType::processing: {
+			event_queue.push(std::make_unique<CancelEvent>());
+			break;
+		}
+		case StatusType::abort:
+		case StatusType::cleaning: {
+			break;
+		}
+		case StatusType::display: {
+			status.changeStatus(StatusType::idle);
+			event_queue.push(std::make_unique<StatusChangedEvent>());
+		}
+	}
+
 
 }
 
