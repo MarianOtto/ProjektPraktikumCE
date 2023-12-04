@@ -7,14 +7,13 @@
 
 #include "CancelEvent.h"
 #include "StatusChangedEvent.h"
-#include "LedEvent.h"
 #include "Status.h"
 #include <memory>
 #include <queue>
 
-class StatusChanged;
-extern Status status;
+extern std::unique_ptr<Status> status;
 extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
+extern bool finishedCleaning;
 
 CancelEvent::CancelEvent(){};
 CancelEvent::~CancelEvent(){};
@@ -22,9 +21,11 @@ CancelEvent::~CancelEvent(){};
 void CancelEvent::execute()
 {
 	//Stop Measurement
-	status.changeStatus(StatusType::abort);
-	event_queue.push(std::make_unique<LedEvent::Red>());
-	event_queue.push(std::make_unique<StatusChangedEvent>());
+	while(!event_queue.empty()){
+		event_queue.pop();
+	}
+	status->changeStatus(StatusType::abort);
+	finishedCleaning = 1; //Should be set in the Cleaning Event
 }
 
 
