@@ -24,8 +24,11 @@ enum class StatusType{
 class Status{
 	private:
 		StatusType mStatus;
+		double mResult;
 	public:
 		Status();
+		void setResult(double result);
+		double getResult();
 		void changeStatus(StatusType type);
 		StatusType getStatus();
 };
