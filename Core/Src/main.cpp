@@ -63,7 +63,7 @@
 void SystemClock_Config(void);
 
 std::queue<std::unique_ptr<AbstractEvent>> event_queue;
-Status status;
+volatile Status status;
 LCD_HandleTypeDef hlcd;
 /* USER CODE END 0 */
 
@@ -177,9 +177,18 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 volatile bool enable_blinking = false;
+volatile int wait_count = 0;
 extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
-	if (htim == &htim4 && enable_blinking) {
-		HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+	if (htim == &htim4) {
+		if (enable_blinking) {
+			HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+		}
+
+		if (status.getStatus() == StatusType::processing) {
+			if (++wait_count == 10) {
+				event_queue.push()
+			}
+		}
 	}
 }
 
