@@ -1,8 +1,8 @@
 /*
  * CalculationEvent.h
  *
- *  Created on: Nov 29, 2023
- *      Author: marian
+ *  Created on: Dec 4, 2023
+ *      Author: calvin
  */
 
 #ifndef INC_CALCULATIONEVENT_H_
@@ -10,14 +10,13 @@
 
 #include "AbstractEvent.h"
 
-class CalculationEvent : public AbstractEvent{
+class CalculationEvent : public AbstractEvent {
 public:
 	CalculationEvent();
 	virtual ~CalculationEvent();
+
 	void execute() override;
 };
 
-#endif
 
-
-
+#endif /* INC_CALCULATIONEVENT_H_ */

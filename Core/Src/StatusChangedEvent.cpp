@@ -9,8 +9,6 @@
 #include "Status.h"
 #include "lcd.h"
 #include "LedEvent.h"
-#include <memory>
-#include <queue>
 
 extern double result;
 extern std::unique_ptr<Status> status;
@@ -65,7 +63,7 @@ void StatusOutput(LCD_HandleTypeDef* dev, std::unique_ptr<Status>& status)
 
 		case StatusType::cleaning:
 			event_queue.push(std::make_unique<LedEvent::Reset>());
-			event_queue.push(std::make_unique<LedEvent::Red>());
+			event_queue.push(std::make_unique<LedEvent::Blue>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Cleaning...");
