@@ -8,11 +8,16 @@
 #include "StatusChangedEvent.h"
 #include "Status.h"
 #include "lcd.h"
+#include "LedEvent.h"
+#include <memory>
+#include <queue>
 
-extern Status status;
+extern double result;
+extern std::unique_ptr<Status> status;
 extern LCD_HandleTypeDef hlcd;
+extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 
-void StatusOutput(LCD_HandleTypeDef *dev, Status status);
+void StatusOutput(LCD_HandleTypeDef *dev, std::unique_ptr<Status>& status);
 
 StatusChangedEvent::StatusChangedEvent(){};
 StatusChangedEvent::~StatusChangedEvent(){};
@@ -23,39 +28,57 @@ void StatusChangedEvent::execute()
 }
 
 
-void StatusOutput(LCD_HandleTypeDef *dev, Status status)
+void StatusOutput(LCD_HandleTypeDef* dev, std::unique_ptr<Status>& status)
 {
-	StatusType statusValue = status.getStatus();
+	StatusType statusValue = status->getStatus();
 	switch(statusValue){
+
 		case StatusType::idle:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Green>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Idle...");
+			LCD_SetCursor(dev, 1, 0);
+			LCD_Print(dev, "Press button to start");
 			break;
+
 		case StatusType::processing:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::GreenBlinking>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Processing...");
+			LCD_SetCursor(dev, 1, 0);
+			LCD_Print(dev, "Press button to abort");
 			break;
+
 		case StatusType::display:
-			/*
-			 * Show the measurements on screen
-			 */
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Blue>());
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Printf(dev, "T: %f", status->getResult()); //TODO: REWORK, doesnt show double
+			LCD_SetCursor(dev, 1, 0);
+			LCD_Print(dev, "Press button to go idle");
 			break;
+
 		case StatusType::cleaning:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Red>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Cleaning...");
 			break;
+
 		case StatusType::abort:
-			//LED Event
+			event_queue.push(std::make_unique<LedEvent::Reset>());
+			event_queue.push(std::make_unique<LedEvent::Red>());
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Abort...");
 			break;
+
 		default:
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
