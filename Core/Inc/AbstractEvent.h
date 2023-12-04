@@ -8,9 +8,6 @@
 #ifndef ABSTRACTEVENT_H_
 #define ABSTRACTEVENT_H_
 
-#include <queue>
-#include <memory>
-
 #ifdef __cplusplus
 extern "C"
 {
