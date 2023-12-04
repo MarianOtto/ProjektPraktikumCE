@@ -30,7 +30,8 @@
 #include "LedEvent.h"
 #include "StatusChangedEvent.h"
 #include "CancelEvent.h"
-
+#include "CalculationEvent.h"
+#include "ShowResultEvent.h"
 #include "main.h"
 //#include "eth.h"
 #include "i2c.h"
@@ -39,7 +40,6 @@
 #include "usart.h"
 #include "usb_otg.h"
 #include "gpio.h"
-
 #include "lcd.h"
 
 /* USER CODE END Includes */
@@ -61,10 +61,10 @@
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 void SystemClock_Config(void);
-
 std::queue<std::unique_ptr<AbstractEvent>> event_queue;
-Status status;
+std::unique_ptr<Status> status = std::make_unique<Status>();
 LCD_HandleTypeDef hlcd;
+bool finishedCleaning = 0; //Should be defined in the Cleaning Event
 /* USER CODE END 0 */
 
 /**
@@ -105,9 +105,13 @@ int main(void)
   MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
 
+  STM32F4xx_HAL_TIM_H::HAL_TIM_Base_Start_IT(&htim4);
+
   LCD_Begin(&hlcd);
   LCD_Clear(&hlcd);
   LCD_SetCursor(&hlcd, 0, 0);
+
+  event_queue.push(std::make_unique<StatusChangedEvent>());
 
   /* USER CODE END 2 */
 
@@ -116,7 +120,6 @@ int main(void)
   while (1)
   {
 	  if(!event_queue.empty()) {
-		  HAL_Delay(1000);
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
 		  event_queue.pop();
@@ -185,7 +188,31 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	event_queue.push(std::make_unique<CancelEvent>());
+	StatusType statusValue = status->getStatus();
+	switch(statusValue){
+
+		case StatusType::idle:
+			status->changeStatus(StatusType::processing);
+			event_queue.push(std::make_unique<CalculationEvent>());
+			break;
+
+		case StatusType::processing:
+			event_queue.push(std::make_unique<CancelEvent>());
+			break;
+
+		case StatusType::display:
+			status->changeStatus(StatusType::idle);
+			break;
+
+		case StatusType::abort:
+			if(finishedCleaning == 1){
+			status->changeStatus(StatusType::idle);
+			finishedCleaning = 0;
+			}
+
+		default:
+			break;
+	}
 
 }
 
