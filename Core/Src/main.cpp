@@ -30,6 +30,8 @@
 #include "LedEvent.h"
 #include "StatusChangedEvent.h"
 #include "CancelEvent.h"
+#include "CalculationEvent.h"
+#include "StartMeasureEvent.h"
 
 #include "main.h"
 //#include "eth.h"
@@ -105,10 +107,13 @@ int main(void)
   MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
 
+  HAL_TIM_Base_Start_IT(&htim4);
   LCD_Begin(&hlcd);
   LCD_Clear(&hlcd);
   LCD_SetCursor(&hlcd, 0, 0);
 
+  status.changeStatus(StatusType::idle);
+  event_queue.push(std::make_unique<StatusChangedEvent>());
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -116,7 +121,6 @@ int main(void)
   while (1)
   {
 	  if(!event_queue.empty()) {
-		  HAL_Delay(1000);
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
 
 		  event_queue.pop();
@@ -177,15 +181,43 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 volatile bool enable_blinking = false;
+volatile int wait_count = 0;
 extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
-	if (htim == &htim4 && enable_blinking) {
-		HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+	if (htim == &htim4) {
+		if (enable_blinking) {
+			HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+		}
+
+		if (status.getStatus() == StatusType::processing) {
+			if (++wait_count == 20) {
+				wait_count = 0;
+				event_queue.push(std::make_unique<CalculationEvent>());
+			}
+		}
 	}
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	event_queue.push(std::make_unique<CancelEvent>());
+	switch (status.getStatus()) {
+		case StatusType::idle: {
+			event_queue.push(std::make_unique<StartMeasureEvent>());
+			break;
+		}
+		case StatusType::processing: {
+			event_queue.push(std::make_unique<CancelEvent>());
+			break;
+		}
+		case StatusType::abort:
+		case StatusType::cleaning: {
+			break;
+		}
+		case StatusType::display: {
+			status.changeStatus(StatusType::idle);
+			event_queue.push(std::make_unique<StatusChangedEvent>());
+		}
+	}
+
 
 }
 
