@@ -34,6 +34,8 @@ void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Idle...");
+			LCD_SetCursor(dev, 1, 0);
+			LCD_Print(dev,"Button to start");
 			break;
 		case StatusType::processing:
 			event_queue.push(std::make_unique<LedEvent::Reset>());
@@ -41,6 +43,8 @@ void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Processing...");
+			LCD_SetCursor(dev, 1, 0);
+			LCD_Print(dev,"Button to stop");
 			break;
 		case StatusType::display:
 			event_queue.push(std::make_unique<LedEvent::Reset>());
@@ -48,6 +52,11 @@ void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 			/*
 			 * Show the measurements on screen
 			 */
+			LCD_Clear(dev);
+			LCD_SetCursor(dev, 0, 0);
+			LCD_Print(dev, "Tau=");
+			LCD_SetCursor(dev, 1, 0);
+			LCD_Print(dev,"0,42524");
 			break;
 		case StatusType::cleaning:
 			event_queue.push(std::make_unique<LedEvent::Reset>());
