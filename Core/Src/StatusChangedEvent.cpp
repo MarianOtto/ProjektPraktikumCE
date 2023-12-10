@@ -26,8 +26,7 @@ void StatusChangedEvent::execute()
 
 void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 {
-	StatusType statusValue = status.getStatus();
-	switch(statusValue){
+	switch(status.getStatus()){
 		case StatusType::idle:
 			event_queue.push(std::make_unique<LedEvent::Reset>());
 			event_queue.push(std::make_unique<LedEvent::Green>());
