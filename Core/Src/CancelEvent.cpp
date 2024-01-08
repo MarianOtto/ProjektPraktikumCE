@@ -12,10 +12,9 @@
 #include <memory>
 #include <queue>
 #include <stm32f4xx_hal.h>
-
+#include "EventLoop.h"
 class StatusChanged;
 extern Status status;
-extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 
 CancelEvent::CancelEvent(){};
 CancelEvent::~CancelEvent(){};
@@ -25,13 +24,7 @@ void CancelEvent::execute()
 	//Disable button interrupts
 	status.changeStatus(StatusType::abort);
 
-	while (!event_queue.empty()) {
-		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
-
-		  event_queue.pop();
-
-		  event->execute();
-	}
+	processEvents();
 
 	//Stop Measurement
 	//Clean up

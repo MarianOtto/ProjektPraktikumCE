@@ -32,6 +32,7 @@
 #include "CancelEvent.h"
 #include "CalculationEvent.h"
 #include "StartMeasureEvent.h"
+#include "EventLoop.h"
 
 #include "main.h"
 //#include "eth.h"
@@ -120,13 +121,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if(!event_queue.empty()) {
-		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
-
-		  event_queue.pop();
-
-		  event->execute();
-	  }
+	  processEvents();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
