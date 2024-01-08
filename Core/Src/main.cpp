@@ -214,7 +214,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 		}
 		case StatusType::display: {
 			status.changeStatus(StatusType::idle);
-			event_queue.push(std::make_unique<StatusChangedEvent>());
 		}
 	}
 

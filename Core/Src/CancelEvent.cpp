@@ -24,7 +24,6 @@ void CancelEvent::execute()
 {
 	//Disable button interrupts
 	status.changeStatus(StatusType::abort);
-	event_queue.push(std::make_unique<StatusChangedEvent>());
 
 	while (!event_queue.empty()) {
 		  std::unique_ptr<AbstractEvent> event = std::move(event_queue.front());
@@ -39,7 +38,6 @@ void CancelEvent::execute()
 	wait_count = 0;
 	HAL_Delay(5000); //Simulate clean up and stop
 	status.changeStatus(StatusType::idle);
-	event_queue.push(std::make_unique<StatusChangedEvent>());
 	//Enable button interrupts
 }
 

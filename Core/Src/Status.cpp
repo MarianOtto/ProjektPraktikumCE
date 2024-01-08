@@ -6,6 +6,9 @@
  */
 
 #include <Status.h>
+#include "StatusChangedEvent.h"
+extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
+
 
 Status::Status()
 :mStatus(StatusType::idle)
@@ -15,6 +18,7 @@ Status::Status()
 void Status::changeStatus(StatusType type)
 {
 	mStatus = type;
+	event_queue.push(std::make_unique<StatusChangedEvent>());
 }
 
 StatusType Status::getStatus()

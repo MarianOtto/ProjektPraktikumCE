@@ -15,9 +15,7 @@ extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 extern Status status;
 void CalculationEvent::execute() {
 	//do the necessary calculations
-
 	status.changeStatus(StatusType::display);
-	event_queue.push(std::make_unique<StatusChangedEvent>());
 }
 
 
