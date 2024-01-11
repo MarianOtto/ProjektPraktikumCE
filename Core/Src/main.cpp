@@ -106,6 +106,7 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   MX_TIM4_Init();
+  MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
 
   HAL_TIM_Base_Start_IT(&htim4);
@@ -177,41 +178,53 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 volatile bool enable_blinking = false;
 volatile int wait_count = 0;
-extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
-	if (htim == &htim4) {
-		if (enable_blinking) {
-			HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
-		}
+volatile bool state = true;
 
-		if (status.getStatus() == StatusType::processing) {
-			if (++wait_count == 20) {
-				wait_count = 0;
-				event_queue.push(std::make_unique<CalculationEvent>());
+extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
+	if(HAL_GPIO_ReadPin(USER_Btn_GPIO_Port, USER_Btn_Pin) == GPIO_PIN_RESET){
+		if (htim == &htim4) {
+			if (enable_blinking) {
+				HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+				}
+			if (status.getStatus() == StatusType::processing) {
+				if (++wait_count == 20) {
+					wait_count = 0;
+					event_queue.push(std::make_unique<CalculationEvent>());
+				}
 			}
 		}
+		state = true;
+		HAL_TIM_Base_Stop_IT(&htim3);
 	}
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	switch (status.getStatus()) {
-		case StatusType::idle: {
-			event_queue.push(std::make_unique<StartMeasureEvent>());
-			break;
-		}
-		case StatusType::processing: {
-			event_queue.push(std::make_unique<CancelEvent>());
-			break;
-		}
-		case StatusType::abort:
-		case StatusType::cleaning: {
-			break;
-		}
-		case StatusType::display: {
-			status.changeStatus(StatusType::idle);
-		}
-	}
+	if(GPIO_Pin == USER_Btn_Pin && state == true){
 
+			switch (status.getStatus()) {
+				case StatusType::idle: {
+					event_queue.push(std::make_unique<StartMeasureEvent>());
+					break;
+				}
+				case StatusType::processing: {
+					event_queue.push(std::make_unique<CancelEvent>());
+					break;
+				}
+				case StatusType::abort:
+				case StatusType::cleaning: {
+					break;
+				}
+				case StatusType::display: {
+					status.changeStatus(StatusType::idle);
+				}
+			}
+			HAL_TIM_Base_Start_IT(&htim3);
+			state = false;
+	}
+	else{
+		__NOP();
+	}
 
 }
 
