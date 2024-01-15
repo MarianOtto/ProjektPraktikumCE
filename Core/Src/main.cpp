@@ -33,6 +33,7 @@
 #include "CalculationEvent.h"
 #include "StartMeasureEvent.h"
 #include "EventLoop.h"
+#include "ArrayDatastructures.h"
 
 #include "main.h"
 //#include "eth.h"
