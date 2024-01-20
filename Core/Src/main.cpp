@@ -42,6 +42,8 @@
 #include "usart.h"
 #include "usb_otg.h"
 #include "gpio.h"
+#include "adc.h"
+#include "dma.h"
 
 #include "lcd.h"
 
@@ -106,8 +108,12 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   MX_TIM4_Init();
+  MX_TIM7_Init();
+  MX_DMA_Init();
+  MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
 
+  ADC_HandleTypeDef hadc1;
   HAL_TIM_Base_Start_IT(&htim4);
   LCD_Begin(&hlcd);
   LCD_Clear(&hlcd);
@@ -177,6 +183,12 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 volatile bool enable_blinking = false;
 volatile int wait_count = 0;
+volatile int microCount = 0;
+volatile int Vc_view;
+
+#define Vc_length 10000
+uint16_t Vc[Vc_length];
+
 extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 	if (htim == &htim4) {
 		if (enable_blinking) {
@@ -189,6 +201,10 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 				event_queue.push(std::make_unique<CalculationEvent>());
 			}
 		}
+	}
+	if (htim == &htim7){
+		HAL_ADC_Start_DMA(&hadc1, (uint32_t*)Vc, Vc_length);
+		microCount++;
 	}
 }
 
