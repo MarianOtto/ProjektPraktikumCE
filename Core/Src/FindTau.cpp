@@ -99,7 +99,7 @@ namespace AdvancedTauFinder {
         for(int magnitude = 1; magnitude < 9; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
-            for (int i = 0; i<30; i++) {
+            for (int i = 0; i<50; i++) {
             	LazyCalculateF_dtau fdtau(times, tau_k, t_0_k);
             	LazyCalculateF_dt0 fdt0(times, tau_k, t_0_k);
             	LazyCalculateF f(values, times, tau_k, t_0_k);
