@@ -55,7 +55,10 @@ void SVC_Handler(void);
 void DebugMon_Handler(void);
 void PendSV_Handler(void);
 void SysTick_Handler(void);
+<<<<<<< aee04f0afd816172092ccc70dfb8ba21d85a4505
+=======
 void ADC_IRQHandler(void);
+>>>>>>> 6a0107163932f2bcad0a4b33bd142c9c211e4113
 void TIM3_IRQHandler(void);
 void TIM4_IRQHandler(void);
 void EXTI15_10_IRQHandler(void);

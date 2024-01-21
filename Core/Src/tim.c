@@ -24,11 +24,16 @@
 
 /* USER CODE END 0 */
 
+<<<<<<< aee04f0afd816172092ccc70dfb8ba21d85a4505
+=======
 TIM_HandleTypeDef htim1;
+>>>>>>> 6a0107163932f2bcad0a4b33bd142c9c211e4113
 TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim4;
 TIM_HandleTypeDef htim7;
 
+<<<<<<< aee04f0afd816172092ccc70dfb8ba21d85a4505
+=======
 /* TIM1 init function */
 void MX_TIM1_Init(void)
 {
@@ -70,6 +75,7 @@ void MX_TIM1_Init(void)
   /* USER CODE END TIM1_Init 2 */
 
 }
+>>>>>>> 6a0107163932f2bcad0a4b33bd142c9c211e4113
 /* TIM3 init function */
 void MX_TIM3_Init(void)
 {
@@ -85,9 +91,15 @@ void MX_TIM3_Init(void)
 
   /* USER CODE END TIM3_Init 1 */
   htim3.Instance = TIM3;
+<<<<<<< aee04f0afd816172092ccc70dfb8ba21d85a4505
+  htim3.Init.Prescaler = 42000 - 1;
+  htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim3.Init.Period = 50;
+=======
   htim3.Init.Prescaler = 7000 - 1;
   htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim3.Init.Period = 6000;
+>>>>>>> 6a0107163932f2bcad0a4b33bd142c9c211e4113
   htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim3) != HAL_OK)
@@ -187,6 +199,9 @@ void MX_TIM7_Init(void)
 void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 {
 
+<<<<<<< aee04f0afd816172092ccc70dfb8ba21d85a4505
+  if(tim_baseHandle->Instance==TIM3)
+=======
   if(tim_baseHandle->Instance==TIM1)
   {
   /* USER CODE BEGIN TIM1_MspInit 0 */
@@ -199,6 +214,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
   /* USER CODE END TIM1_MspInit 1 */
   }
   else if(tim_baseHandle->Instance==TIM3)
+>>>>>>> 6a0107163932f2bcad0a4b33bd142c9c211e4113
   {
   /* USER CODE BEGIN TIM3_MspInit 0 */
 
@@ -248,6 +264,9 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
 {
 
+<<<<<<< aee04f0afd816172092ccc70dfb8ba21d85a4505
+  if(tim_baseHandle->Instance==TIM3)
+=======
   if(tim_baseHandle->Instance==TIM1)
   {
   /* USER CODE BEGIN TIM1_MspDeInit 0 */
@@ -260,6 +279,7 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
   /* USER CODE END TIM1_MspDeInit 1 */
   }
   else if(tim_baseHandle->Instance==TIM3)
+>>>>>>> 6a0107163932f2bcad0a4b33bd142c9c211e4113
   {
   /* USER CODE BEGIN TIM3_MspDeInit 0 */
 

@@ -109,9 +109,11 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI1_Init();
   MX_TIM4_Init();
+  MX_TIM3_Init();
   MX_TIM7_Init();
   MX_DMA_Init();
   MX_ADC1_Init();
+
   /* USER CODE BEGIN 2 */
 
   ADC_HandleTypeDef hadc1;
@@ -184,12 +186,16 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 volatile bool enable_blinking = false;
 volatile int wait_count = 0;
+<<<<<<< Core/Src/main.cpp
+volatile bool ready_to_press = true;
+=======
 volatile int microCount = 0;
 volatile int Vc_view;
 
 #define Vc_length 10000
 uint16_t Vc[Vc_length];
 
+>>>>>>> Core/Src/main.cpp
 extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 	if (htim == &htim4) {
 		if (enable_blinking) {
@@ -203,30 +209,41 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 			}
 		}
 	}
+<<<<<<< Core/Src/main.cpp
+	if (htim == &htim3) {
+		ready_to_press = true;
+		HAL_TIM_Base_Stop_IT(&htim3);
+=======
 	if (htim == &htim7){
 		HAL_ADC_Start_DMA(&hadc1, (uint32_t*)Vc, Vc_length);
 		microCount++;
+>>>>>>> Core/Src/main.cpp
 	}
 }
 
+
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	switch (status.getStatus()) {
-		case StatusType::idle: {
-			event_queue.push(std::make_unique<StartMeasureEvent>());
-			break;
+	if (ready_to_press) {
+		switch (status.getStatus()) {
+			case StatusType::idle: {
+				event_queue.push(std::make_unique<StartMeasureEvent>());
+				break;
+			}
+			case StatusType::processing: {
+				event_queue.push(std::make_unique<CancelEvent>());
+				break;
+			}
+			case StatusType::abort:
+			case StatusType::cleaning: {
+				break;
+			}
+			case StatusType::display: {
+				status.changeStatus(StatusType::idle);
+			}
 		}
-		case StatusType::processing: {
-			event_queue.push(std::make_unique<CancelEvent>());
-			break;
-		}
-		case StatusType::abort:
-		case StatusType::cleaning: {
-			break;
-		}
-		case StatusType::display: {
-			status.changeStatus(StatusType::idle);
-		}
+		ready_to_press = false;
+		HAL_TIM_Base_Start_IT(&htim3);
 	}
 
 
