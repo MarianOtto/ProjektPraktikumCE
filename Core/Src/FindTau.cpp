@@ -93,10 +93,10 @@ namespace AdvancedTauFinder {
     		f_arr[i] = values[i];
     		fdtau_arr[i] = times[i];
     	}
-        for(int magnitude = 1; magnitude < 8; magnitude++) {
+        for(int magnitude = 1; magnitude < 9; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
-            for (int i = 0; i<20; i++) {
+            for (int i = 0; i<30; i++) {
             	LazyCalculateF_dtau fdtau(times, tau_k, t_0_k);
             	LazyCalculateF_dt0 fdt0(times, tau_k, t_0_k);
             	LazyCalculateF f(values, times, tau_k, t_0_k);
@@ -114,6 +114,7 @@ namespace AdvancedTauFinder {
                 if (s.first == 0.f && s.second == 0.f) {break;}
                 if (std::isnan(s.first) || std::isnan(s.second)) {break;}
                 if (std::abs(tau_k) > 10 || std::abs(t_0_k) > 10) {break;}
+                if (std::abs(s.first) < 10e-10 && std::abs(s.second) < 10e-10) {break;}
             }
             if (std::abs(tau_k) < 1) {
                 return tau_k;
