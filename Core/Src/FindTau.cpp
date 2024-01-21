@@ -96,7 +96,7 @@ namespace AdvancedTauFinder {
     		f_arr[i] = values[i];
     		fdtau_arr[i] = times[i];
     	}
-        for(int magnitude = 1; magnitude < 9; magnitude++) {
+        for(int magnitude = 9; magnitude >= 1; magnitude--) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
             for (int i = 0; i<50; i++) {
