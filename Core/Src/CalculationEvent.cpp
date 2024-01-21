@@ -22,7 +22,7 @@ extern uint16_t Vc[];
 
 void CalculationEvent::execute() {
 	//do the necessary calculations
-	float tau = AdvancedTauFinder::determine_tau(LazyFloatCastAndScale(Vc), LazyGenerateTime(0.0001), 10000);
+	float tau = AdvancedTauFinder::determine_tau(LazyFloatCastAndScale(Vc), LazyGenerateTime(0.00005), 10000);
 	status.setTau(tau);
 	if (status.getStatus() == StatusType::processing) {
 		status.changeStatus(StatusType::display);
