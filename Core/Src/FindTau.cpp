@@ -87,7 +87,7 @@ namespace AdvancedTauFinder {
     }
 
     float determine_tau(float* samples, float* times, int size) {
-        for(int magnitude = 6; magnitude < 7; magnitude++) {
+        for(int magnitude = 1; magnitude < 10; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
             for (int i = 0; i<100; i++) {
@@ -98,6 +98,7 @@ namespace AdvancedTauFinder {
                 t_0_k += s.second;
                 if (s.first == 0.f && s.second == 0.f) {break;}
                 if (std::isnan(s.first) || std::isnan(s.second)) {break;}
+                if (std::abs(tau_k) > 1 || std::abs(t_0_k) > 1) {break;}
             }
             if (std::abs(tau_k) < 1) {
                 return tau_k;

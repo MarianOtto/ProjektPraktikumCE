@@ -34,6 +34,7 @@
 #include "StartMeasureEvent.h"
 #include "EventLoop.h"
 #include "ArrayDatastructures.h"
+#include "FindTau.h"
 
 #include "main.h"
 //#include "eth.h"
@@ -69,6 +70,8 @@ void SystemClock_Config(void);
 std::queue<std::unique_ptr<AbstractEvent>> event_queue;
 Status status;
 LCD_HandleTypeDef hlcd;
+float array[10000];
+float times[10000];
 /* USER CODE END 0 */
 
 /**
@@ -116,13 +119,30 @@ int main(void)
 
   status.changeStatus(StatusType::idle);
   event_queue.push(std::make_unique<StatusChangedEvent>());
+
+  for (int i = 0; i < 10000; i++) {
+	  array[i] = AdvancedTauFinder::rc_response(0.0001*static_cast<float>(i), 0.002, 0.001);
+	  times[i] = 0.0001f * static_cast<float>(i);
+  }
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  processEvents();
+	  //processEvents();
+
+	  float tau = AdvancedTauFinder::determine_tau(array, times, 2000);
+	  char msg[] = "Wie glorreich\n";
+
+	  if (std::abs(tau - 0.002) < 0.0001) {
+		  HAL_UART_Transmit(&huart3, (const uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
+
+	  }
+	  HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
+	  //HAL_Delay(500);
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
