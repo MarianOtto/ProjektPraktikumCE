@@ -2,32 +2,52 @@
 
 #include <concepts>
 #include "ResponseFunctions.h"
+#include "stdint.h"
 
 template <typename T>
 concept FloatArray = requires(T t, std::size_t s) {
     { t[s] } -> std::convertible_to<float>;
 };
 
+class LazyFloatCastAndScale {
+private:
+	uint16_t* arr;
+public:
+	LazyFloatCastAndScale(uint16_t* arr): arr(arr) {}
+	inline float operator[] (std::size_t index) {
+		return static_cast<float>(arr[index]) / 4096.f;
+	}
+};
+class LazyGenerateTime {
+private:
+	float intervall;
+public:
+	LazyGenerateTime(float intervall): intervall(intervall) {}
+	inline float operator[] (std::size_t index) {
+		return static_cast<float>(index) * intervall;
+	}
+};
+template<FloatArray A, FloatArray B>
 class LazyCalculateF {
 private:
-    float* samples;
-    float* times;
+    A samples;
+    B times;
     float tau;
 
 public:
-    LazyCalculateF(float* samples, float* times, float tau) : samples(samples), times(times), tau(tau) {}
+    LazyCalculateF(A samples, B times, float tau) : samples(samples), times(times), tau(tau) {}
     inline float operator[] (std::size_t index) {
         return -(SimpleTauFinder::rc_response(times[index], tau) - samples[index]);
     } 
 };
-
+template<FloatArray A>
 class LazyCalculateF_dtau {
 private:
-    float* times;
+    A times;
     float tau;
 
 public:
-    LazyCalculateF_dtau(float* times, float tau) : times(times), tau(tau) {}
+    LazyCalculateF_dtau(A times, float tau) : times(times), tau(tau) {}
     inline float operator[] (std::size_t index) {
         return SimpleTauFinder::rc_response_dtau(times[index], tau);
     } 
@@ -77,41 +97,42 @@ public:
 };
 
 namespace AdvancedTauFinder {
+template<FloatArray A, FloatArray B>
 class LazyCalculateF {
 
 private:
-    float* samples;
-    float* times;
+    A samples;
+    B times;
     float tau;
     float t_0;
 
 public:
-    LazyCalculateF(float* samples, float* times, float tau, float t_0) : samples(samples), times(times), tau(tau), t_0(t_0) {}
+    LazyCalculateF(A samples, B times, float tau, float t_0) : samples(samples), times(times), tau(tau), t_0(t_0) {}
     inline float operator[] (std::size_t index) {
         return -(AdvancedTauFinder::rc_response(times[index], tau, t_0) - samples[index]);
     }
 };
-
+template<FloatArray A>
 class LazyCalculateF_dtau {
 private:
-    float* times;
+    A times;
     float tau;
     float t_0;
 public:
-    LazyCalculateF_dtau(float* times, float tau, float t_0) : times(times), tau(tau), t_0(t_0) {}
+    LazyCalculateF_dtau(A times, float tau, float t_0) : times(times), tau(tau), t_0(t_0) {}
     inline float operator[] (std::size_t index) {
         return AdvancedTauFinder::rc_response_dtau(times[index], tau, t_0);
     } 
 };
 
-
+template<FloatArray A>
 class LazyCalculateF_dt0{
 private:
-    float* times;
+    A times;
     float tau;
     float t_0;
 public:
-    LazyCalculateF_dt0(float* times, float tau, float t_0) : times(times), tau(tau), t_0(t_0) {}
+    LazyCalculateF_dt0(A times, float tau, float t_0) : times(times), tau(tau), t_0(t_0) {}
     inline float operator[] (std::size_t index) {
         return AdvancedTauFinder::rc_response_dt0(times[index], tau, t_0);
     } 

@@ -34,6 +34,7 @@
 #include "StartMeasureEvent.h"
 #include "EventLoop.h"
 #include "ArrayDatastructures.h"
+#include "FindTau.h"
 
 #include "main.h"
 //#include "eth.h"
@@ -189,7 +190,6 @@ volatile int wait_count = 0;
 volatile bool ready_to_press = true;
 volatile int microCount = 0;
 volatile int Vc_view;
-
 #define Vc_length 10000
 uint16_t Vc[Vc_length];
 
@@ -198,13 +198,14 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 		if (enable_blinking) {
 			HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
 		}
-
+/*
 		if (status.getStatus() == StatusType::processing) {
 			if (++wait_count == 20) {
 				wait_count = 0;
 				event_queue.push(std::make_unique<CalculationEvent>());
 			}
 		}
+		*/
 	}
 	if (htim == &htim3) {
 		ready_to_press = true;

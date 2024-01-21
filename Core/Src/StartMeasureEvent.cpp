@@ -10,6 +10,7 @@
 #include "tim.h"
 #include "Status.h"
 #include "gpio.h"
+#include "CalculationEvent.h"
 
 StartMeasureEvent::StartMeasureEvent() {}
 StartMeasureEvent::~StartMeasureEvent() {}
@@ -39,12 +40,14 @@ void StartMeasureEvent::execute() {
 	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_RESET);
 
 	//uncomment for cube monitor
+	/*
 	for(volatile int i = 0; i < Vc_length; i++){
 		Vc_view = Vc[i];
 		processEvents();
 		HAL_Delay(1);
 	}
-
+	*/
+	event_queue.push(std::make_unique<CalculationEvent>());
 	//Enable interrupts/dma for measurement
 
 	//wait with timer for certain amount of time

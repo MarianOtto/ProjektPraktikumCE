@@ -85,14 +85,25 @@ namespace AdvancedTauFinder {
 
 
     }
-
-    float determine_tau(float* samples, float* times, int size) {
+    static float fdtau_arr[10000];
+    static float fdt0_arr[10000];
+    static float f_arr[10000];
+    float determine_tau(LazyFloatCastAndScale values, LazyGenerateTime times, int size) {
         for(int magnitude = 1; magnitude < 10; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
             for (int i = 0; i<100; i++) {
-                std::pair s = determineS(LazyCalculateF_dtau(times, tau_k, t_0_k), 
-                    LazyCalculateF_dt0(times, tau_k, t_0_k), LazyCalculateF(samples, times, tau_k, t_0_k), size);
+            	LazyCalculateF_dtau fdtau(times, tau_k, t_0_k);
+            	LazyCalculateF_dt0 fdt0(times, tau_k, t_0_k);
+            	LazyCalculateF f(values, times, tau_k, t_0_k);
+            	/*
+            	for (int i = 0; i < size; i++) {
+            		fdtau_arr[i] = fdtau[i];
+            		fdt0_arr[i] = fdt0[i];
+            		f_arr[i] = f[i];
+            	}
+            	*/
+                std::pair s = determineS(fdtau, fdtau, fdt0, size);
                 //std::cout << s.first << " " << s.second << std::endl;
                 tau_k += s.first;
                 t_0_k += s.second;
