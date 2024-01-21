@@ -25,3 +25,6 @@ StatusType Status::getStatus()
 {
 	return mStatus;
 }
+
+void Status::setTau(float tau) {this->tau = tau;}
+float Status::getTau() {return tau;}

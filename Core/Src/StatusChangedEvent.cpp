@@ -9,7 +9,10 @@
 #include "Status.h"
 #include "lcd.h"
 #include "LedEvent.h"
-
+#include "stm32f4xx_hal.h"
+#include "usart.h"
+#include <string.h>
+#include <stdio.h>
 extern Status status;
 extern LCD_HandleTypeDef hlcd;
 extern std::queue<std::unique_ptr<AbstractEvent>> event_queue;
@@ -48,14 +51,14 @@ void StatusOutput(LCD_HandleTypeDef *dev, Status status)
 		case StatusType::display:
 			event_queue.push(std::make_unique<LedEvent::Reset>());
 			event_queue.push(std::make_unique<LedEvent::Blue>());
-			/*
-			 * Show the measurements on screen
-			 */
+			char msg[20];
+			sprintf(msg, "%.8f ", status.getTau());
+			HAL_UART_Transmit(&huart3, (const uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
 			LCD_Clear(dev);
 			LCD_SetCursor(dev, 0, 0);
 			LCD_Print(dev, "Tau=");
 			LCD_SetCursor(dev, 1, 0);
-			LCD_Print(dev,"0,42524");
+			LCD_Print(dev,msg);
 			break;
 		case StatusType::cleaning:
 			event_queue.push(std::make_unique<LedEvent::Reset>());

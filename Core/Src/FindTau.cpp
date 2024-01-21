@@ -2,6 +2,9 @@
 #include "ArrayDatastructures.h"
 #include  <utility>
 #include <iostream>
+#include "EventLoop.h"
+#include "Status.h"
+extern Status status;
 namespace SimpleTauFinder {
     template <FloatArray A, FloatArray B>
     float determineS(A f_d, B f, int size) {
@@ -85,19 +88,40 @@ namespace AdvancedTauFinder {
 
 
     }
-
-    float determine_tau(float* samples, float* times, int size) {
-        for(int magnitude = 1; magnitude < 10; magnitude++) {
+    static float fdtau_arr[10000];
+    static float fdt0_arr[10000];
+    static float f_arr[10000];
+    float determine_tau(LazyFloatCastAndScale values, LazyGenerateTime times, int size) {
+    	for (int i = 0; i<size; i++) {
+    		f_arr[i] = values[i];
+    		fdtau_arr[i] = times[i];
+    	}
+        for(int magnitude = 1; magnitude < 9; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
-            for (int i = 0; i<100; i++) {
-                std::pair s = determineS(LazyCalculateF_dtau(times, tau_k, t_0_k), 
-                    LazyCalculateF_dt0(times, tau_k, t_0_k), LazyCalculateF(samples, times, tau_k, t_0_k), size);
+            for (int i = 0; i<50; i++) {
+            	LazyCalculateF_dtau fdtau(times, tau_k, t_0_k);
+            	LazyCalculateF_dt0 fdt0(times, tau_k, t_0_k);
+            	LazyCalculateF f(values, times, tau_k, t_0_k);
+
+            	for (int i = 0; i < size; i++) {
+            		fdtau_arr[i] = fdtau[i];
+            		fdt0_arr[i] = fdt0[i];
+            		f_arr[i] = f[i];
+            	}
+
+                std::pair s = determineS(fdtau_arr, fdt0_arr,f_arr, size);
                 //std::cout << s.first << " " << s.second << std::endl;
                 tau_k += s.first;
                 t_0_k += s.second;
                 if (s.first == 0.f && s.second == 0.f) {break;}
                 if (std::isnan(s.first) || std::isnan(s.second)) {break;}
+                if (std::abs(tau_k) > 10 || std::abs(t_0_k) > 10) {break;}
+                if (std::abs(s.first) < 10e-10 && std::abs(s.second) < 10e-10) {break;}
+                processEvents();
+                if (status.getStatus() == StatusType::abort) {
+                	return 0.f;
+                }
             }
             if (std::abs(tau_k) < 1) {
                 return tau_k;

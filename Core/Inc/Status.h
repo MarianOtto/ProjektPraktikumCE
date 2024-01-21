@@ -24,10 +24,13 @@ enum class StatusType{
 class Status{
 	private:
 		StatusType mStatus;
+		float tau;
 	public:
 		Status();
 		void changeStatus(StatusType type);
+		void setTau(float tau);
 		StatusType getStatus();
+		float getTau();
 };
 
 

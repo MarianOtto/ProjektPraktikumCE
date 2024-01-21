@@ -34,6 +34,7 @@
 #include "StartMeasureEvent.h"
 #include "EventLoop.h"
 #include "ArrayDatastructures.h"
+#include "FindTau.h"
 
 #include "main.h"
 //#include "eth.h"
@@ -131,6 +132,9 @@ int main(void)
   while (1)
   {
 	  processEvents();
+	  if (status.getStatus() == StatusType::abort) {
+		  status.changeStatus(StatusType::idle);
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -189,7 +193,6 @@ volatile int wait_count = 0;
 volatile bool ready_to_press = true;
 volatile int microCount = 0;
 volatile int Vc_view;
-
 #define Vc_length 10000
 uint16_t Vc[Vc_length];
 
@@ -198,20 +201,23 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 		if (enable_blinking) {
 			HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
 		}
-
+/*
 		if (status.getStatus() == StatusType::processing) {
 			if (++wait_count == 20) {
 				wait_count = 0;
 				event_queue.push(std::make_unique<CalculationEvent>());
 			}
 		}
+		*/
 	}
 	if (htim == &htim3) {
 		ready_to_press = true;
 		HAL_TIM_Base_Stop_IT(&htim3);
 	}
 	if (htim == &htim7){
-		HAL_ADC_Start_DMA(&hadc1, (uint32_t*)Vc, Vc_length);
+		if (microCount < Vc_length) {
+			HAL_ADC_Start_DMA(&hadc1, (uint32_t*)&(Vc[microCount]), Vc_length);
+		}
 		microCount++;
 	}
 }
@@ -235,9 +241,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
 			case StatusType::display: {
 				status.changeStatus(StatusType::idle);
 			}
+			ready_to_press = false;
+			HAL_TIM_Base_Start_IT(&htim3);
 		}
-		ready_to_press = false;
-		HAL_TIM_Base_Start_IT(&htim3);
+
 	}
 }
 
