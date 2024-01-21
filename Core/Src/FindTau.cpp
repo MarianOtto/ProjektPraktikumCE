@@ -87,7 +87,7 @@ namespace AdvancedTauFinder {
     }
 
     float determine_tau(float* samples, float* times, int size) {
-        for(int magnitude = 6; magnitude < 7; magnitude++) {
+        for(int magnitude = 1; magnitude < 10; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
             for (int i = 0; i<100; i++) {
