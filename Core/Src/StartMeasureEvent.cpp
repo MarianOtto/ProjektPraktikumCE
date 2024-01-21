@@ -35,6 +35,9 @@ void StartMeasureEvent::execute() {
 
 	while (microCount < 10000){
 		processEvents();
+		if (status.getStatus() == StatusType::abort) {
+			break;
+		}
 	}
 
 	HAL_TIM_Base_Stop_IT(&htim7);
@@ -48,7 +51,9 @@ void StartMeasureEvent::execute() {
 		HAL_Delay(1);
 	}
 */
-	event_queue.push(std::make_unique<CalculationEvent>());
+	if (status.getStatus() == StatusType::processing) {
+		event_queue.push(std::make_unique<CalculationEvent>());
+	}
 	//Enable interrupts/dma for measurement
 
 	//wait with timer for certain amount of time

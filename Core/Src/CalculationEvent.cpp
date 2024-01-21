@@ -24,7 +24,9 @@ void CalculationEvent::execute() {
 	//do the necessary calculations
 	float tau = AdvancedTauFinder::determine_tau(LazyFloatCastAndScale(Vc), LazyGenerateTime(0.0001), 10000);
 	status.setTau(tau);
-	status.changeStatus(StatusType::display);
+	if (status.getStatus() == StatusType::processing) {
+		status.changeStatus(StatusType::display);
+	}
 }
 
 

@@ -132,6 +132,9 @@ int main(void)
   while (1)
   {
 	  processEvents();
+	  if (status.getStatus() == StatusType::abort) {
+		  status.changeStatus(StatusType::idle);
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

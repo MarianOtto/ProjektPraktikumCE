@@ -2,6 +2,9 @@
 #include "ArrayDatastructures.h"
 #include  <utility>
 #include <iostream>
+#include "EventLoop.h"
+#include "Status.h"
+extern Status status;
 namespace SimpleTauFinder {
     template <FloatArray A, FloatArray B>
     float determineS(A f_d, B f, int size) {
@@ -115,6 +118,10 @@ namespace AdvancedTauFinder {
                 if (std::isnan(s.first) || std::isnan(s.second)) {break;}
                 if (std::abs(tau_k) > 10 || std::abs(t_0_k) > 10) {break;}
                 if (std::abs(s.first) < 10e-10 && std::abs(s.second) < 10e-10) {break;}
+                processEvents();
+                if (status.getStatus() == StatusType::abort) {
+                	return 0.f;
+                }
             }
             if (std::abs(tau_k) < 1) {
                 return tau_k;

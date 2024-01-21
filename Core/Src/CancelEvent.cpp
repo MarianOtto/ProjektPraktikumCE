@@ -29,7 +29,7 @@ void CancelEvent::execute()
 	//Stop Measurement
 	//Clean up
 	wait_count = 0;
-	HAL_Delay(5000); //Simulate clean up and stop
+	//HAL_Delay(5000); //Simulate clean up and stop
 	status.changeStatus(StatusType::idle);
 	//Enable button interrupts
 }
