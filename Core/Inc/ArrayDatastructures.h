@@ -15,7 +15,7 @@ private:
 public:
 	LazyFloatCastAndScale(uint16_t* arr): arr(arr) {}
 	inline float operator[] (std::size_t index) {
-		return static_cast<float>(arr[index]) / 4096.f;
+		return static_cast<float>(arr[index]) / 4095.f;
 	}
 };
 class LazyGenerateTime {

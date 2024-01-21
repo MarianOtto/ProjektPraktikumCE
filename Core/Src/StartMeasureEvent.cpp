@@ -29,6 +29,7 @@ extern uint16_t Vc[Vc_length];
 void StartMeasureEvent::execute() {
 	status.changeStatus(StatusType::processing);
 
+	microCount = 0;
 	HAL_TIM_Base_Start_IT(&htim7);
 	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_SET);
 
@@ -40,13 +41,13 @@ void StartMeasureEvent::execute() {
 	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_RESET);
 
 	//uncomment for cube monitor
-	/*
+/*
 	for(volatile int i = 0; i < Vc_length; i++){
 		Vc_view = Vc[i];
 		processEvents();
 		HAL_Delay(1);
 	}
-	*/
+*/
 	event_queue.push(std::make_unique<CalculationEvent>());
 	//Enable interrupts/dma for measurement
 

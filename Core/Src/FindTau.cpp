@@ -89,26 +89,31 @@ namespace AdvancedTauFinder {
     static float fdt0_arr[10000];
     static float f_arr[10000];
     float determine_tau(LazyFloatCastAndScale values, LazyGenerateTime times, int size) {
-        for(int magnitude = 1; magnitude < 10; magnitude++) {
+    	for (int i = 0; i<size; i++) {
+    		f_arr[i] = values[i];
+    		fdtau_arr[i] = times[i];
+    	}
+        for(int magnitude = 1; magnitude < 8; magnitude++) {
             float tau_k = std::pow(10, -magnitude);
             float t_0_k = 0;
-            for (int i = 0; i<100; i++) {
+            for (int i = 0; i<20; i++) {
             	LazyCalculateF_dtau fdtau(times, tau_k, t_0_k);
             	LazyCalculateF_dt0 fdt0(times, tau_k, t_0_k);
             	LazyCalculateF f(values, times, tau_k, t_0_k);
-            	/*
+
             	for (int i = 0; i < size; i++) {
             		fdtau_arr[i] = fdtau[i];
             		fdt0_arr[i] = fdt0[i];
             		f_arr[i] = f[i];
             	}
-            	*/
-                std::pair s = determineS(fdtau, fdtau, fdt0, size);
+
+                std::pair s = determineS(fdtau_arr, fdt0_arr,f_arr, size);
                 //std::cout << s.first << " " << s.second << std::endl;
                 tau_k += s.first;
                 t_0_k += s.second;
                 if (s.first == 0.f && s.second == 0.f) {break;}
                 if (std::isnan(s.first) || std::isnan(s.second)) {break;}
+                if (std::abs(tau_k) > 10 || std::abs(t_0_k) > 10) {break;}
             }
             if (std::abs(tau_k) < 1) {
                 return tau_k;

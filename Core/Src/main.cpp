@@ -212,7 +212,9 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
 		HAL_TIM_Base_Stop_IT(&htim3);
 	}
 	if (htim == &htim7){
-		HAL_ADC_Start_DMA(&hadc1, (uint32_t*)Vc, Vc_length);
+		if (microCount < Vc_length) {
+			HAL_ADC_Start_DMA(&hadc1, (uint32_t*)&(Vc[microCount]), Vc_length);
+		}
 		microCount++;
 	}
 }
@@ -236,9 +238,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
 			case StatusType::display: {
 				status.changeStatus(StatusType::idle);
 			}
+			ready_to_press = false;
+			HAL_TIM_Base_Start_IT(&htim3);
 		}
-		ready_to_press = false;
-		HAL_TIM_Base_Start_IT(&htim3);
+
 	}
 }
 
